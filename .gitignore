@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+
+# Java
+target/
+*.class
+*.jar
+
+# React
+node_modules/
+build/
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.iml

@@ -1,0 +1,56 @@
+version: '3.9'
+
+services:
+
+  # ── MySQL ─────────────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: startup_validator
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./week2-springboot/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 5
+
+  # ── Python FastAPI (AI microservice) ──────────────────────
+  fastapi:
+    build: ./week1-fastapi
+    ports:
+      - "8000:8000"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    depends_on:
+      - mysql
+
+  # ── Java Spring Boot (gateway + persistence) ───────────────
+  springboot:
+    build: ./week2-springboot
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/startup_validator
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: rootpassword
+      AI_SERVICE_URL: http://fastapi:8000/api/v1/validate-idea
+    depends_on:
+      mysql:
+        condition: service_healthy
+      fastapi:
+        condition: service_started
+
+  # ── React frontend ─────────────────────────────────────────
+  react:
+    build: ./week3-react
+    ports:
+      - "3000:3000"
+    depends_on:
+      - springboot
+
+volumes:
+  mysql_data:
