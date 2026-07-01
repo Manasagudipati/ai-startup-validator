@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = '/api/v1';
+const API_BASE = 'https://ai-startup-validator-8wcy.onrender.com/api/v1';
 
 export const validateIdea = async (idea, sector) => {
   const { data } = await axios.post(`${API_BASE}/validate`, { idea, sector });
