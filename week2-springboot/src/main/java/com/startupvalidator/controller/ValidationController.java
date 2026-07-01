@@ -11,7 +11,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1")
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = {"http://localhost:3000", "https://ai-startup-validator-amber.vercel.app"})
 @RequiredArgsConstructor
 public class ValidationController {
 
